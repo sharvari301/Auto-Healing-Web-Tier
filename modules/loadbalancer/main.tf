@@ -20,7 +20,7 @@ resource "azurerm_lb_backend_address_pool" "main" {
   name            = "${var.project_name}-${var.environment}-be-pool"
 }
 
-# ─── Health Probe ──────────────────────────────────────────────────────────────
+# ─── Health Probe ─────────────────────────────────────────────────────────[...]
 # Checks / (NGINX root) every 15 s; removes VM from pool after 2 failures.
 # The same probe ID is passed to VMSS automatic_instance_repair so Azure
 # replaces the VM entirely after a configurable grace period.
@@ -34,7 +34,7 @@ resource "azurerm_lb_probe" "http" {
   number_of_probes    = 2
 }
 
-# ─── Load Balancing Rule ───────────────────────────────────────────────────────
+# ─── Load Balancing Rule ────────────────────────────────────────────────────────[...]
 resource "azurerm_lb_rule" "http" {
   loadbalancer_id                = azurerm_lb.main.id
   name                           = "http-rule"
@@ -49,7 +49,7 @@ resource "azurerm_lb_rule" "http" {
   disable_outbound_snat = true
 }
 
-# ─── Outbound Rule ─────────────────────────────────────────────────────────────
+# ─── Outbound Rule ──────────────────────────────────────────────────────────[...]
 # Gives VMSS VMs internet access for package downloads (apt, Docker pull)
 resource "azurerm_lb_outbound_rule" "main" {
   name                    = "outbound-rule"
