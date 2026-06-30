@@ -1,0 +1,25 @@
+# ── Terraform state & secrets ──────────────────────────────────────────────────
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfplan
+tfplan
+terraform.tfvars        # Contains passwords — never commit
+
+# ── Crash / override files ─────────────────────────────────────────────────────
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ── Sensitive credentials ──────────────────────────────────────────────────────
+*.pem
+*.key
+*.cer
+*.pfx
+
+# ── OS artefacts ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

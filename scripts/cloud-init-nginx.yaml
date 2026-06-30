@@ -1,0 +1,67 @@
+#cloud-config
+# ── Native NGINX install (no Docker) ──────────────────────────────────────────
+# Runs on first boot via Azure VMSS custom_data.
+# cloud-init waits for package manager, installs nginx, and starts it.
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - nginx
+
+write_files:
+  # Custom NGINX virtual host — adds /health endpoint for LB probe
+  - path: /etc/nginx/sites-available/default
+    owner: root:root
+    permissions: "0644"
+    content: |
+      server {
+          listen 80 default_server;
+          listen [::]:80 default_server;
+
+          root /var/www/html;
+          index index.html index.nginx-debian.html;
+          server_name _;
+
+          location / {
+              try_files $uri $uri/ =404;
+          }
+
+          # Dedicated health endpoint — returns 200 OK instantly
+          location /health {
+              access_log off;
+              return 200 'OK';
+              add_header Content-Type text/plain;
+          }
+      }
+
+  # Simple welcome page
+  - path: /var/www/html/index.html
+    owner: www-data:www-data
+    permissions: "0644"
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <title>Azure Auto-Healing Web Tier</title>
+        <style>
+          body { font-family: Segoe UI, sans-serif; max-width: 600px;
+                 margin: 80px auto; text-align: center; color: #333; }
+          h1   { color: #0078d4; }
+          p    { color: #555; }
+          code { background: #f0f0f0; padding: 2px 6px; border-radius: 4px; }
+        </style>
+      </head>
+      <body>
+        <h1>Azure Auto-Healing Web Tier</h1>
+        <p>Served by <strong>NGINX</strong> on Azure VM Scale Sets</p>
+        <p>N+1 Load Balanced &nbsp;|&nbsp; Auto-Healing &nbsp;|&nbsp; IaC Provisioned</p>
+        <p>Hostname: <code id="host"></code></p>
+        <script>fetch('/hostname').then(r=>r.text()).then(t=>document.getElementById('host').textContent=t).catch(()=>{})</script>
+      </body>
+      </html>
+
+runcmd:
+  - systemctl enable nginx
+  - systemctl restart nginx

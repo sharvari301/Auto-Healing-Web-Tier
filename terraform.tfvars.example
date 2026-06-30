@@ -1,0 +1,24 @@
+# ── Copy this file to terraform.tfvars and fill in real values ─────────────────
+# terraform.tfvars is in .gitignore — never commit secrets to Git
+
+subscription_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"  # Your Azure Subscription ID
+
+project_name = "autoheal"
+environment  = "dev"
+location     = "australiaeast"
+
+vnet_address_space    = ["10.0.0.0/16"]
+subnet_address_prefix = "10.0.1.0/24"
+
+vm_sku         = "Standard_B1s"   # Cheapest general-purpose VM (1 vCPU / 1 GB)
+instance_count = 2                 # N+1: 2 VMs minimum
+
+admin_username = "azureuser"
+# admin_password — set via environment variable to avoid hardcoding:
+#   export TF_VAR_admin_password="YourStr0ng!Pass"
+# OR set directly below (never commit this file with a real password)
+admin_password = "CHANGE_ME_Strong!Pass1"
+
+# ── Bonus: Docker ───────────────────────────────────────────────────────────────
+use_docker   = false
+docker_image = "ghcr.io/YOUR_GITHUB_USERNAME/nginx-welcome:latest"

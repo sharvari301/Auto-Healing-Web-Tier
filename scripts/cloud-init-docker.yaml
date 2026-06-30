@@ -1,0 +1,19 @@
+#cloud-config
+# ── Docker + NGINX container (bonus) ──────────────────────────────────────────
+# Installs Docker, pulls the image from GHCR, and runs it with --restart always.
+# The ${docker_image} placeholder is rendered by Terraform's templatefile().
+
+package_update: true
+package_upgrade: false
+
+packages:
+  - docker.io
+  - docker-compose-v2
+
+runcmd:
+  - systemctl enable docker
+  - systemctl start docker
+  # Pull the image (may be public; add `docker login` here for private registries)
+  - docker pull ${docker_image}
+  # Run container on port 80 with auto-restart on VM reboot
+  - docker run -d --name nginx-web -p 80:80 --restart always ${docker_image}
